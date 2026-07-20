@@ -1,0 +1,10 @@
+{
+  "name": "반응차수 분석기",
+  "short_name": "반응차수 분석",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#2563eb",
+  "lang": "ko-KR",
+  "description": "시간-농도 데이터를 이용해 0차·1차·2차 반응을 분석하고 농도를 예측하는 웹앱"
+}

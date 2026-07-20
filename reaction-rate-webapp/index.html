@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>반응차수 분석기</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="주요 메뉴">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">⚗</div>
+        <div>
+          <h1>반응차수 분석기</h1>
+          <p>시간-농도 자료를 이용한<br />반응차수 및 속도상수 결정</p>
+        </div>
+      </div>
+
+      <nav class="side-nav">
+        <button class="nav-item active" data-target="input-section">
+          <span aria-hidden="true">▦</span><span>데이터 입력</span>
+        </button>
+        <button class="nav-item" data-target="result-section">
+          <span aria-hidden="true">▥</span><span>분석 결과</span>
+        </button>
+        <button class="nav-item" data-target="graph-section">
+          <span aria-hidden="true">⌁</span><span>그래프</span>
+        </button>
+        <button class="nav-item" data-target="prediction-section">
+          <span aria-hidden="true">◴</span><span>예측</span>
+        </button>
+        <button class="nav-item" data-target="guide-section">
+          <span aria-hidden="true">?</span><span>사용 방법</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>Reaction Rate Analyzer</span>
+        <span>Chemistry × Calculus × Programming</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <h2>데이터 입력</h2>
+          <p>시간(s)과 반응물 농도(M)를 입력하세요.</p>
+        </div>
+        <div class="header-actions">
+          <button id="loadExampleBtn" class="btn btn-secondary">예시 데이터 불러오기</button>
+          <button id="resetBtn" class="btn btn-danger-outline">초기화</button>
+          <button id="analyzeBtn" class="btn btn-primary">분석 시작</button>
+        </div>
+      </header>
+
+      <section id="input-section" class="top-grid">
+        <article class="card input-card">
+          <div class="card-heading">
+            <div>
+              <h3>시간-농도 데이터 입력</h3>
+              <p>최소 3개 이상의 데이터를 입력하세요.</p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" aria-label="시간과 농도 입력 표">
+              <thead>
+                <tr>
+                  <th>번호</th>
+                  <th>시간 (s)</th>
+                  <th>농도 [A] (M)</th>
+                  <th>삭제</th>
+                </tr>
+              </thead>
+              <tbody id="inputTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="input-actions">
+            <button id="addRowBtn" class="btn btn-outline">＋ 행 추가</button>
+            <button id="sortBtn" class="btn btn-secondary">데이터 정렬</button>
+          </div>
+          <p id="inputMessage" class="message" role="status" aria-live="polite"></p>
+        </article>
+
+        <div class="right-column">
+          <div id="statusBanner" class="status-banner muted">
+            <div class="status-icon">i</div>
+            <div>
+              <strong>분석 전입니다.</strong>
+              <span>시간과 농도를 입력한 뒤 ‘분석 시작’을 누르세요.</span>
+            </div>
+          </div>
+
+          <article id="result-section" class="card result-card">
+            <div class="card-heading">
+              <h3>모델 비교 결과</h3>
+            </div>
+            <div class="table-wrap">
+              <table class="result-table" aria-label="반응차수 모델 비교 결과">
+                <thead>
+                  <tr>
+                    <th>반응차수</th>
+                    <th>선형화 식</th>
+                    <th>속도상수 k</th>
+                    <th>결정계수 R²</th>
+                    <th>농도 잔차제곱합</th>
+                    <th>판정</th>
+                  </tr>
+                </thead>
+                <tbody id="resultTableBody">
+                  <tr><td colspan="6" class="placeholder-cell">분석 결과가 여기에 표시됩니다.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="resultSummary" class="result-summary muted">입력 데이터를 분석하면 최적 모델과 판단 근거가 표시됩니다.</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="middle-grid">
+        <article class="card">
+          <div class="card-heading">
+            <h3>자료 변환</h3>
+          </div>
+          <div class="table-wrap compact">
+            <table class="data-table" aria-label="변환된 농도 자료">
+              <thead>
+                <tr>
+                  <th>시간 (s)</th>
+                  <th>[A] (M)</th>
+                  <th>ln[A]</th>
+                  <th>1/[A] (1/M)</th>
+                </tr>
+              </thead>
+              <tbody id="transformTableBody">
+                <tr><td colspan="4" class="placeholder-cell">분석 후 변환값이 표시됩니다.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card calculation-card">
+          <div class="card-heading heading-with-select">
+            <h3>최소제곱법 계산</h3>
+            <select id="modelSelect" aria-label="계산 과정을 볼 반응차수 선택" disabled>
+              <option value="1">1차 반응</option>
+              <option value="0">0차 반응</option>
+              <option value="2">2차 반응</option>
+            </select>
+          </div>
+          <div id="calculationDetails" class="calculation-details muted">
+            분석 후 평균, 기울기, 절편, 직선식과 속도상수가 표시됩니다.
+          </div>
+        </article>
+
+        <article id="prediction-section" class="card prediction-card">
+          <div class="card-heading">
+            <h3>농도 예측</h3>
+          </div>
+          <div class="prediction-form">
+            <label for="predictionTime">예측할 시간 (s)</label>
+            <div class="prediction-input-row">
+              <input id="predictionTime" type="number" min="0" step="any" value="25" />
+              <button id="predictBtn" class="btn btn-primary" disabled>예측하기</button>
+            </div>
+          </div>
+          <div id="predictionResult" class="prediction-result muted">
+            분석을 완료하면 선택된 모델로 농도를 예측할 수 있습니다.
+          </div>
+        </article>
+      </section>
+
+      <section id="graph-section" class="card graph-card">
+        <div class="card-heading">
+          <div>
+            <h3>그래프</h3>
+            <p>실제 데이터, 회귀선, 예측 곡선과 잔차를 비교합니다.</p>
+          </div>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-panel">
+            <h4>농도 vs 시간</h4>
+            <svg id="concentrationChart" class="chart" role="img" aria-label="농도와 시간 그래프"></svg>
+          </div>
+          <div class="chart-panel">
+            <h4>0차 반응: [A] vs 시간</h4>
+            <svg id="zeroChart" class="chart" role="img" aria-label="0차 반응 선형화 그래프"></svg>
+          </div>
+          <div class="chart-panel">
+            <h4>1차 반응: ln[A] vs 시간</h4>
+            <svg id="firstChart" class="chart" role="img" aria-label="1차 반응 선형화 그래프"></svg>
+          </div>
+          <div class="chart-panel">
+            <h4>2차 반응: 1/[A] vs 시간</h4>
+            <svg id="secondChart" class="chart" role="img" aria-label="2차 반응 선형화 그래프"></svg>
+          </div>
+          <div class="chart-panel">
+            <h4>최적 모델 잔차</h4>
+            <svg id="residualChart" class="chart" role="img" aria-label="최적 모델 잔차 그래프"></svg>
+          </div>
+        </div>
+        <p class="chart-note">※ 분석 결과는 입력 데이터에 기반한 추정이며, 실험 오차와 측정 조건에 따라 달라질 수 있습니다.</p>
+      </section>
+
+      <section id="guide-section" class="card guide-card">
+        <div class="card-heading"><h3>사용 방법</h3></div>
+        <ol>
+          <li>시간과 농도를 최소 3개 이상 입력합니다.</li>
+          <li>‘분석 시작’을 눌러 0차·1차·2차 모델을 비교합니다.</li>
+          <li>결정계수와 농도 기준 잔차제곱합을 함께 확인합니다.</li>
+          <li>최적 모델을 이용해 원하는 시간의 농도를 예측합니다.</li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
